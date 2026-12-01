@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\SkillGroup;
+use App\Entity\DomainGroup;
 use App\Entity\User;
-use App\Repository\SkillGroupRepository;
+use App\Repository\DomainGroupRepository;
 use App\Skill\SkillAccessService;
 use App\Skill\SkillFileRepository;
 use App\Support\QuoteRepository;
@@ -20,7 +20,7 @@ final class HomeController extends AbstractController
 {
     public function __construct(
         private readonly SkillFileRepository $skills,
-        private readonly SkillGroupRepository $skillGroups,
+        private readonly DomainGroupRepository $domainGroups,
         private readonly SkillAccessService $skillAccess,
         private readonly QuoteRepository $quotes,
         private readonly WorkflowService $workflows,
@@ -31,7 +31,7 @@ final class HomeController extends AbstractController
     public function __invoke(#[CurrentUser] User $user): Response
     {
         $skills = $this->skills->findAll();
-        $groups = $this->skillGroups->findAll();
+        $groups = $this->domainGroups->findAll();
 
         $context = $this->skillAccess->contextForUser($user);
         $enabledSkillsCount = 0;
@@ -46,7 +46,7 @@ final class HomeController extends AbstractController
         }
 
         $topGroups = array_map(
-            static function (SkillGroup $group) use ($skills): array {
+            static function (DomainGroup $group) use ($skills): array {
                 $skillCount = 0;
                 foreach ($skills as $skill) {
                     if ($skill['group'] === $group->getName()) {

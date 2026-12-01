@@ -15,4 +15,24 @@ final class WorkflowService
     {
         return ['enabled' => 0, 'total' => 0];
     }
+
+    /**
+     * Workflows that belong to no domain group. Always empty until workflows exist.
+     *
+     * @return list<array{name: string}>
+     */
+    public function ungrouped(): array
+    {
+        return [];
+    }
+
+    /**
+     * Workflows inside the given domain group. Always empty until workflows exist.
+     *
+     * @return list<array{name: string}>
+     */
+    public function inGroup(string $groupName): array
+    {
+        return [];
+    }
 }

@@ -34,4 +34,13 @@ final class WorkflowController extends AbstractController
     {
         return new JsonResponse($this->workflows->summary());
     }
+
+    /**
+     * Workflows not assigned to any domain group (shown on the Domain Groups page).
+     */
+    #[Route(path: '/api/workflows/ungrouped', name: 'app_workflows_ungrouped', methods: ['GET'])]
+    public function ungrouped(): JsonResponse
+    {
+        return new JsonResponse($this->workflows->ungrouped());
+    }
 }

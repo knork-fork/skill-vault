@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Avatar\AvatarPalette;
-use App\Entity\SkillGroup;
+use App\Entity\DomainGroup;
 use App\Entity\User;
-use App\Repository\SkillGroupRepository;
+use App\Repository\DomainGroupRepository;
 use App\Skill\SkillAccessService;
 use App\Skill\SkillFileRepository;
+use App\Workflow\WorkflowService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,24 +20,26 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-final class SkillGroupController extends AbstractController
+final class DomainGroupController extends AbstractController
 {
     public function __construct(
-        private readonly SkillGroupRepository $skillGroups,
+        private readonly DomainGroupRepository $domainGroups,
         private readonly SkillFileRepository $skills,
         private readonly SkillAccessService $skillAccess,
         private readonly EntityManagerInterface $entityManager,
+        private readonly WorkflowService $workflows,
     ) {
     }
 
-    #[Route(path: '/skill-groups', name: 'app_skill_groups', methods: ['GET'])]
+    #[Route(path: '/domain-groups', name: 'app_domain_groups', methods: ['GET'])]
     public function index(#[CurrentUser] User $user): Response
     {
         $skills = $this->skills->findAll();
         $context = $this->skillAccess->contextForUser($user);
 
+        $workflows = $this->workflows;
         $groups = array_map(
-            static function (SkillGroup $group) use ($skills, $context): array {
+            static function (DomainGroup $group) use ($skills, $context, $workflows): array {
                 $groupSkills = array_values(array_filter(
                     $skills,
                     static fn (array $skill): bool => $skill['group'] === $group->getName(),
@@ -65,6 +68,7 @@ final class SkillGroupController extends AbstractController
                     'color' => $group->getColor(),
                     'skillCount' => \count($groupSkills),
                     'skills' => $groupSkills,
+                    'workflows' => $workflows->inGroup($group->getName()),
                     // Access control isn't implemented yet — every group is displayed as
                     // public/editable for now.
                     'access' => ['type' => 'public', 'label' => 'Public', 'scope' => 'All users (Writable)'],
@@ -72,7 +76,7 @@ final class SkillGroupController extends AbstractController
                     'enabled' => $state === 'enabled',
                 ];
             },
-            $this->skillGroups->findAll(),
+            $this->domainGroups->findAll(),
         );
 
         $ungroupedSkills = array_values(array_filter(
@@ -88,7 +92,7 @@ final class SkillGroupController extends AbstractController
             $ungroupedSkills,
         );
 
-        return $this->render('skill_groups/index.html.twig', [
+        return $this->render('domain_groups/index.html.twig', [
             'user' => $user,
             'groups' => $groups,
             'ungroupedSkills' => $ungroupedSkills,
@@ -97,16 +101,16 @@ final class SkillGroupController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/skill-groups/{name}/state', name: 'app_skill_group_set_state', methods: ['POST'])]
+    #[Route(path: '/domain-groups/{name}/state', name: 'app_domain_group_set_state', methods: ['POST'])]
     public function setState(#[CurrentUser] User $user, Request $request, string $name): JsonResponse
     {
-        if (!$this->isCsrfTokenValid('set_skill_group_state', $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('set_domain_group_state', $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $group = $this->skillGroups->findOneByName($name);
+        $group = $this->domainGroups->findOneByName($name);
         if ($group === null) {
-            throw $this->createNotFoundException('Skill group not found.');
+            throw $this->createNotFoundException('Domain group not found.');
         }
 
         $slugsInGroup = array_values(array_map(
@@ -118,12 +122,12 @@ final class SkillGroupController extends AbstractController
         ));
 
         $enabled = $request->request->getBoolean('enabled');
-        $this->skillAccess->setSkillGroupEnabled($user, $group, $enabled, $slugsInGroup);
+        $this->skillAccess->setDomainGroupEnabled($user, $group, $enabled, $slugsInGroup);
 
         return new JsonResponse(['name' => $name, 'enabled' => $enabled]);
     }
 
-    #[Route(path: '/skill-groups', name: 'app_skill_groups_create', methods: ['POST'])]
+    #[Route(path: '/domain-groups', name: 'app_domain_groups_create', methods: ['POST'])]
     public function create(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('create_group', $request->request->getString('_token'))) {
@@ -131,11 +135,11 @@ final class SkillGroupController extends AbstractController
         }
 
         $name = trim($request->request->getString('name'));
-        if ($name === '' || $this->skillGroups->findOneByName($name) !== null) {
-            return $this->redirectToRoute('app_skill_groups');
+        if ($name === '' || $this->domainGroups->findOneByName($name) !== null) {
+            return $this->redirectToRoute('app_domain_groups');
         }
 
-        $group = new SkillGroup();
+        $group = new DomainGroup();
         $group->setName($name);
         $group->setDescription(trim($request->request->getString('description')) ?: null);
         $group->setIcon($request->request->getString('icon', 'folder'));
@@ -144,19 +148,19 @@ final class SkillGroupController extends AbstractController
         $this->entityManager->persist($group);
         $this->entityManager->flush();
 
-        return $this->redirectToRoute('app_skill_groups');
+        return $this->redirectToRoute('app_domain_groups');
     }
 
-    #[Route(path: '/skill-groups/{name}/delete', name: 'app_skill_groups_delete', methods: ['POST'])]
+    #[Route(path: '/domain-groups/{name}/delete', name: 'app_domain_groups_delete', methods: ['POST'])]
     public function delete(#[CurrentUser] User $user, Request $request, string $name): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('delete_group', $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $group = $this->skillGroups->findOneByName($name);
+        $group = $this->domainGroups->findOneByName($name);
         if ($group === null) {
-            throw $this->createNotFoundException('Skill group not found.');
+            throw $this->createNotFoundException('Domain group not found.');
         }
 
         foreach ($this->skills->findAll() as $skill) {
@@ -184,10 +188,10 @@ final class SkillGroupController extends AbstractController
         $this->entityManager->remove($group);
         $this->entityManager->flush();
 
-        return $this->redirectToRoute('app_skill_groups');
+        return $this->redirectToRoute('app_domain_groups');
     }
 
-    #[Route(path: '/skill-groups/move-skill', name: 'app_skill_move_to_group', methods: ['POST'])]
+    #[Route(path: '/domain-groups/move-skill', name: 'app_skill_move_to_group', methods: ['POST'])]
     public function moveSkill(#[CurrentUser] User $user, Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('move_skill', $request->request->getString('_token'))) {
@@ -201,7 +205,7 @@ final class SkillGroupController extends AbstractController
         }
 
         $group = trim($request->request->getString('group'));
-        if ($group !== '' && $this->skillGroups->findOneByName($group) === null) {
+        if ($group !== '' && $this->domainGroups->findOneByName($group) === null) {
             $group = '';
         }
 
@@ -223,6 +227,6 @@ final class SkillGroupController extends AbstractController
 
         return $redirect === 'skill'
             ? $this->redirectToRoute('app_skill', ['slug' => $slug])
-            : $this->redirectToRoute('app_skill_groups');
+            : $this->redirectToRoute('app_domain_groups');
     }
 }

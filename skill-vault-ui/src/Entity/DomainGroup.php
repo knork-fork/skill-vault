@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Repository\SkillGroupRepository;
+use App\Repository\DomainGroupRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: SkillGroupRepository::class)]
-#[ORM\Table(name: 'skill_groups')]
-final class SkillGroup
+#[ORM\Entity(repositoryClass: DomainGroupRepository::class)]
+#[ORM\Table(name: 'domain_groups')]
+final class DomainGroup
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]

@@ -3,7 +3,7 @@
 {% import 'components/_shell.html.twig' as shell %}
 {% import 'components/_topbar.html.twig' as topbar %}
 
-{% block title %}Skill Groups · Skill Vault{% endblock %}
+{% block title %}Domain Groups · Skill Vault{% endblock %}
 
 {% block stylesheets %}
 {% include 'components/_avatar_styles.html.twig' %}
@@ -158,6 +158,15 @@
 
     .remove-from-group-btn:hover {
         background: var(--surface);
+    }
+
+    .group-list-heading {
+        padding: 6px 10px 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
     }
 
     .group-skills-empty {
@@ -653,7 +662,7 @@
 
 {% block body %}
 <div class="app-shell">
-    {{ shell.sidebar('skill_groups') }}
+    {{ shell.sidebar('domain_groups') }}
 
     <div class="main">
         {{ topbar.render(user) }}
@@ -663,12 +672,12 @@
                 <div class="breadcrumb">
                     <a href="{{ path('app_home') }}">Home</a>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;color:var(--text-faint);"><polyline points="9 18 15 12 9 6"/></svg>
-                    <span>Skill Groups</span>
+                    <span>Domain Groups</span>
                 </div>
 
                 <div class="page-header">
                     <div>
-                        <h1>Skill Groups</h1>
+                        <h1>Domain Groups</h1>
                         <p>Organize your skills into groups, control access, and choose which groups and skills are available to you and Claude via MCP.</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-icon" id="openCreateGroup">
@@ -680,7 +689,7 @@
                 <div class="toolbar">
                     <label class="search-input">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" id="groupSearch" placeholder="Search skill groups...">
+                        <input type="text" id="groupSearch" placeholder="Search domain groups...">
                     </label>
 
                     <select class="filter-select" id="accessFilter">
@@ -705,7 +714,7 @@
 
             <div class="layout-grid">
                 <div class="panel panel-pad">
-                    <h2 class="panel-heading"><span id="groupCountLabel">{{ groups|length }}</span> Skill Groups</h2>
+                    <h2 class="panel-heading"><span id="groupCountLabel">{{ groups|length }}</span> Domain Groups</h2>
                     <p class="panel-subtext">Manage your groups, enable or disable them, and control who can access them.</p>
 
                     <div class="group-list" id="groupList">
@@ -765,7 +774,7 @@
                                         <div class="row-menu-panel">
                                             <button type="button" data-action="rename">Rename</button>
                                             <button type="button" data-action="move">Manage skills</button>
-                                            <form method="post" action="{{ path('app_skill_groups_delete', {name: group.name}) }}" onsubmit="return confirm('Delete this group? Skills in it will become ungrouped. This cannot be undone.');" style="display:contents;">
+                                            <form method="post" action="{{ path('app_domain_groups_delete', {name: group.name}) }}" onsubmit="return confirm('Delete this group? Skills in it will become ungrouped. This cannot be undone.');" style="display:contents;">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_group') }}">
                                                 <button type="submit" class="danger">Delete group</button>
                                             </form>
@@ -776,6 +785,16 @@
                                 <div class="group-skills-panel">
                                     <div class="group-skills-panel-inner">
                                         <div class="group-skills-list">
+                                            <div class="group-list-heading">Workflows</div>
+                                            {% for workflow in group.workflows %}
+                                                <div class="group-skill-item">
+                                                    <span class="group-skill-name">{{ workflow.name }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="group-skills-empty">No workflows in this group yet.</div>
+                                            {% endfor %}
+
+                                            <div class="group-list-heading">Skills</div>
                                             {% for skill in group.skills %}
                                                 <div class="group-skill-item">
                                                     <a href="{{ path('app_skill', {slug: skill.slug}) }}" class="group-skill-link">
@@ -790,7 +809,7 @@
                                                         <input type="hidden" name="_token" value="{{ csrf_token('move_skill') }}">
                                                         <input type="hidden" name="slug" value="{{ skill.slug }}">
                                                         <input type="hidden" name="group" value="">
-                                                        <input type="hidden" name="redirect" value="skill_groups">
+                                                        <input type="hidden" name="redirect" value="domain_groups">
                                                         <button type="submit" class="remove-from-group-btn">Remove from group</button>
                                                     </form>
                                                 </div>
@@ -802,11 +821,11 @@
                                 </div>
                             </div>
                         {% else %}
-                            <div class="empty-state">No skill groups available, please add new ones.</div>
+                            <div class="empty-state">No domain groups available, please add new ones.</div>
                         {% endfor %}
                     </div>
 
-                    <div class="empty-state" id="groupEmptyState" style="display:none;">No skill groups match your filters.</div>
+                    <div class="empty-state" id="groupEmptyState" style="display:none;">No domain groups match your filters.</div>
                 </div>
 
                 <div class="panel panel-pad ungrouped-panel">
@@ -841,7 +860,7 @@
                                         <form method="post" action="{{ path('app_skill_move_to_group') }}" style="display:contents;">
                                             <input type="hidden" name="_token" value="{{ csrf_token('move_skill') }}">
                                             <input type="hidden" name="slug" value="{{ skill.slug }}">
-                                            <input type="hidden" name="redirect" value="skill_groups">
+                                            <input type="hidden" name="redirect" value="domain_groups">
                                             <select name="group" class="menu-select" onchange="this.form.submit()">
                                                 <option value="" selected>Move to group…</option>
                                                 {% for group in groups %}
@@ -851,7 +870,7 @@
                                         </form>
                                         <form method="post" action="{{ path('app_skill_delete', {slug: skill.slug}) }}" onsubmit="return confirm('Delete this skill? This cannot be undone.');" style="display:contents;">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_skill') }}">
-                                            <input type="hidden" name="redirect" value="skill_groups">
+                                            <input type="hidden" name="redirect" value="domain_groups">
                                             <button type="submit" class="danger">Delete skill</button>
                                         </form>
                                     </div>
@@ -860,6 +879,15 @@
                         {% else %}
                             <div class="empty-state">No ungrouped skills.</div>
                         {% endfor %}
+                    </div>
+                </div>
+
+                <div class="panel panel-pad ungrouped-panel">
+                    <h2 class="panel-heading">Ungrouped Workflows <span class="count-pill" id="ungroupedWorkflowsCount">0</span></h2>
+                    <p class="panel-subtext">These workflows aren't in a group yet.</p>
+
+                    <div class="skill-list" id="ungroupedWorkflowsList">
+                        <div class="empty-state" id="ungroupedWorkflowsEmpty">No workflows yet</div>
                     </div>
                 </div>
             </div>
@@ -879,7 +907,7 @@
             </button>
         </div>
 
-        <form method="post" action="{{ path('app_skill_groups_create') }}" id="createGroupForm">
+        <form method="post" action="{{ path('app_domain_groups_create') }}" id="createGroupForm">
             <input type="hidden" name="_token" value="{{ csrf_token('create_group') }}">
             <input type="hidden" name="icon" id="selectedIconInput" value="{{ iconOptions[0].key }}">
             <input type="hidden" name="color" id="selectedColorInput" value="{{ colorOptions[0].key }}">
@@ -1044,7 +1072,7 @@
 
     // Persist a switch flip to the server. Resolves on success; rejects (and the caller
     // reverts the checkbox) on any network or server error.
-    var groupStateToken = {{ csrf_token('set_skill_group_state')|json_encode|raw }};
+    var groupStateToken = {{ csrf_token('set_domain_group_state')|json_encode|raw }};
     var skillStateToken = {{ csrf_token('set_skill_state')|json_encode|raw }};
 
     function postState(url, token, enabled) {
@@ -1093,7 +1121,7 @@
         var slug = mainToggle.dataset.slug;
 
         var request = groupName
-            ? postState('/skill-groups/' + encodeURIComponent(groupName) + '/state', groupStateToken, on)
+            ? postState('/domain-groups/' + encodeURIComponent(groupName) + '/state', groupStateToken, on)
             : postState('/skills/' + encodeURIComponent(slug) + '/state', skillStateToken, on);
 
         request.then(function () {
@@ -1169,5 +1197,31 @@
     statusFilter.addEventListener('change', applyFilters);
     sortSelect.addEventListener('change', applySort);
 })();
+
+    // Ungrouped workflows: fetched from the backend; an empty response shows "No workflows yet".
+    (function () {
+        var list = document.getElementById('ungroupedWorkflowsList');
+        var empty = document.getElementById('ungroupedWorkflowsEmpty');
+        var count = document.getElementById('ungroupedWorkflowsCount');
+        fetch({{ path('app_workflows_ungrouped')|json_encode|raw }}, {headers: {Accept: 'application/json'}, credentials: 'same-origin'})
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (workflows) {
+                if (!Array.isArray(workflows) || workflows.length === 0) {
+                    return;
+                }
+                empty.remove();
+                count.textContent = workflows.length;
+                workflows.forEach(function (workflow) {
+                    var row = document.createElement('div');
+                    row.className = 'skill-row';
+                    var name = document.createElement('div');
+                    name.className = 'skill-name';
+                    name.textContent = workflow.name;
+                    row.appendChild(name);
+                    list.appendChild(row);
+                });
+            })
+            .catch(function () {});
+    })();
 </script>
 {% endblock %}

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Avatar\AvatarPalette;
-use App\Entity\SkillGroup;
+use App\Entity\DomainGroup;
 use App\Entity\User;
-use App\Repository\SkillGroupRepository;
+use App\Repository\DomainGroupRepository;
 use App\Skill\PlaceholderService;
 use App\Skill\SkillAccessService;
 use App\Skill\SkillFileRepository;
@@ -24,7 +24,7 @@ final class SkillController extends AbstractController
 {
     public function __construct(
         private readonly SkillFileRepository $skills,
-        private readonly SkillGroupRepository $skillGroups,
+        private readonly DomainGroupRepository $domainGroups,
         private readonly SkillAccessService $skillAccess,
         private readonly SkillHistoryRepository $skillHistory,
         private readonly PlaceholderService $placeholders,
@@ -37,8 +37,8 @@ final class SkillController extends AbstractController
     private function groupNames(): array
     {
         return array_map(
-            static fn (SkillGroup $group): string => $group->getName(),
-            $this->skillGroups->findAll(),
+            static fn (DomainGroup $group): string => $group->getName(),
+            $this->domainGroups->findAll(),
         );
     }
 
@@ -95,7 +95,7 @@ final class SkillController extends AbstractController
         $slug = trim($slug, '_') ?: 'skill';
 
         $group = trim($request->request->getString('group'));
-        if ($group !== '' && $this->skillGroups->findOneByName($group) === null) {
+        if ($group !== '' && $this->domainGroups->findOneByName($group) === null) {
             $group = '';
         }
 
@@ -215,7 +215,7 @@ final class SkillController extends AbstractController
         }
 
         $group = trim($request->request->getString('group'));
-        if ($group !== '' && $this->skillGroups->findOneByName($group) === null) {
+        if ($group !== '' && $this->domainGroups->findOneByName($group) === null) {
             $group = '';
         }
 
@@ -249,7 +249,7 @@ final class SkillController extends AbstractController
         }
 
         $groupName = \is_string($skill['group'] ?? null) ? $skill['group'] : null;
-        $group = $groupName !== null ? $this->skillGroups->findOneByName($groupName) : null;
+        $group = $groupName !== null ? $this->domainGroups->findOneByName($groupName) : null;
 
         $siblingSlugs = $groupName !== null
             ? array_values(array_map(
@@ -277,6 +277,6 @@ final class SkillController extends AbstractController
 
         $redirect = $request->request->getString('redirect');
 
-        return $this->redirectToRoute($redirect === 'skill_groups' ? 'app_skill_groups' : 'app_skills');
+        return $this->redirectToRoute($redirect === 'domain_groups' ? 'app_domain_groups' : 'app_skills');
     }
 }

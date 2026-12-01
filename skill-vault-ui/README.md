@@ -1,1 +1,1 @@
-Web UI for managing skills, skill groups, and user access
+Web UI for managing skills, domain groups, and user access

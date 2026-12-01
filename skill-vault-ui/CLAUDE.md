@@ -29,7 +29,7 @@ Postgres runs as the `db` service in the root `docker-compose.yml` (host port 20
 `skill-vault-mcp-db`). The schema is **not** managed by Doctrine migrations — it's owned by the shared
 `db/schema.sql` at the repo root and loaded via `db/init-db.sh` (also at the repo root, which drops and
 recreates the whole database, so only run it deliberately). `DATABASE_URL` in `.env` points at the `db`
-container. Doctrine entities in `src/Entity/` map onto those hand-written tables (`users`, `skill_groups`, `user_env_vars`, …) —
+container. Doctrine entities in `src/Entity/` map onto those hand-written tables (`users`, `domain_groups`, `user_env_vars`, …) —
 when changing a column, edit `schema.sql` and the entity mapping together; `doctrine:schema:update` is not
 used to migrate.
 
@@ -39,7 +39,7 @@ Skills and tools are files under the repo-root `resources/` directory (format in
 mounted into the `php-fpm-ui` container at `/resources` (see `RESOURCES_DIR` in `.env` and
 `app.resources_dir` in `config/services.yaml`). `src/Skill/SkillFileRepository.php` and
 `src/Tool/ToolFileRepository.php` read (and, for skills, write) that directory directly — there's no
-database table for skills/tools themselves, only for `skill_groups`.
+database table for skills/tools themselves, only for `domain_groups`.
 
 ## Environment variables & placeholders
 

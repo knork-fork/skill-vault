@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Skill;
 
-use App\Entity\SkillGroup;
-use App\Repository\SkillGroupRepository;
+use App\Entity\DomainGroup;
+use App\Repository\DomainGroupRepository;
 use App\Support\RelativeTime;
 use DateTimeImmutable;
 use FilesystemIterator;
@@ -31,7 +31,7 @@ final class SkillFileRepository
     public function __construct(
         #[Autowire(param: 'app.resources_dir')]
         private readonly string $resourcesDir,
-        private readonly SkillGroupRepository $skillGroups,
+        private readonly DomainGroupRepository $domainGroups,
     ) {
     }
 
@@ -46,8 +46,8 @@ final class SkillFileRepository
         }
 
         $validGroupNames = array_map(
-            static fn (SkillGroup $group): string => $group->getName(),
-            $this->skillGroups->findAll(),
+            static fn (DomainGroup $group): string => $group->getName(),
+            $this->domainGroups->findAll(),
         );
 
         $skills = [];

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skill;
 
-use App\Entity\SkillGroup;
+use App\Entity\DomainGroup;
 
 /**
- * Resolves per-user skill/skill-group enablement from a snapshot of that user's saved
+ * Resolves per-user skill/domain-group enablement from a snapshot of that user's saved
  * opt-in states:
  *
  * - A skill with its own saved state uses that state, regardless of its group.
@@ -20,9 +20,9 @@ use App\Entity\SkillGroup;
 final class SkillAccessContext
 {
     /**
-     * @param array<string, bool>       $skillStates  skill slug => enabled
-     * @param array<int, bool>          $groupStates  skill group id => enabled
-     * @param array<string, SkillGroup> $groupsByName skill group name => entity
+     * @param array<string, bool>        $skillStates  skill slug => enabled
+     * @param array<int, bool>           $groupStates  domain group id => enabled
+     * @param array<string, DomainGroup> $groupsByName domain group name => entity
      */
     public function __construct(
         private readonly array $skillStates,
@@ -54,7 +54,7 @@ final class SkillAccessContext
      *
      * @return 'enabled'|'disabled'|'mixed'
      */
-    public function groupState(SkillGroup $group, array $skillSlugsInGroup): string
+    public function groupState(DomainGroup $group, array $skillSlugsInGroup): string
     {
         $groupId = $group->getId();
         if ($groupId !== null && \array_key_exists($groupId, $this->groupStates)) {

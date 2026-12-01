@@ -14,7 +14,7 @@ Decided behavior:
 - Progression between phases is determined **programmatically**, not left to the AI's discretion.
 - Skills stay independently usable and can be reused across multiple workflows.
 - Enabled workflows are exposed through MCP similarly to regular skills, so users invoke a whole process instead of invoking skills one by one.
-- Skills and workflows can coexist within Skill Groups.
+- Skills and workflows can coexist within Domain Groups.
 
 This extends Skill Vault from managing individual AI capabilities to also defining repeatable processes built from them.
 
@@ -22,9 +22,9 @@ Which service is affected (`skill-vault-ui`, `skill-vault-mcp-server`, or both) 
 
 ## UI/UX (decided)
 
-- A dedicated **Workflows** sidebar entry directly below Tools.
+- A dedicated **Workflows** sidebar entry between Skills and Tools.
 - A separate interface for creating, editing, enabling and disabling workflows (currently only a "Coming soon" page).
-- An **Enabled Workflows** dashboard counter ("N out of M total", styled like Enabled Skills) that replaces Connected Integrations, in the far-right slot after Pending Approvals.
+- An **Enabled Workflows** dashboard counter ("N out of M total", styled like Enabled Skills) that replaces Connected Integrations, placed right after Enabled Skills (before Domain Groups).
 
 ## Commands
 
@@ -44,7 +44,7 @@ A workflow task is done only when:
 Placeholder shell only, all in `skill-vault-ui`:
 
 - `src/Workflow/WorkflowService.php`: `summary()` returns `{enabled, total}`, hardcoded to 0/0. This is the single source for both the dashboard card (`HomeController` renders it server-side) and `GET /api/workflows/summary`; put the real logic here when workflows exist.
-- `src/Controller/WorkflowController.php`: `/workflows` ("Coming soon" page, `templates/workflows/index.html.twig`) and the summary endpoint.
+- `src/Controller/WorkflowController.php`: `/workflows` ("Coming soon" page, `templates/workflows/index.html.twig`), the summary endpoint and `GET /api/workflows/ungrouped` (always `[]`; the Domain Groups page fetches it and shows "No workflows yet"). `WorkflowService::inGroup()` likewise feeds the (empty) Workflows list in each expanded domain group.
 
 Nothing in `skill-vault-mcp-server`, `db/schema.sql` or on disk yet.
 

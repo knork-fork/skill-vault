@@ -18,16 +18,16 @@ parameters:
         - identifier: property.uninitialized
           paths:
               - src/Entity/User.php
-              - src/Entity/SkillGroup.php
+              - src/Entity/DomainGroup.php
         - identifier: property.unusedType
           paths:
               - src/Entity/User.php
-              - src/Entity/SkillGroup.php
+              - src/Entity/DomainGroup.php
               - src/Entity/OAuthAuthCode.php
               - src/Entity/OAuthAccessToken.php
               - src/Entity/OAuthRefreshToken.php
               - src/Entity/UserSkillState.php
-              - src/Entity/UserSkillGroupState.php
+              - src/Entity/UserDomainGroupState.php
               - src/Entity/UserEnvVar.php
         - identifier: return.type
           path: src/Entity/User.php

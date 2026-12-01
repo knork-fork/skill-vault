@@ -1,4 +1,4 @@
-This project is a Skill Vault for creating, organizing, versioning and managing access to shared and personal AI skills through a web UI. Users can choose which skills or skill groups are exposed to Claude through MCP, either directly or through a lightweight router, and optionally connect services such as Trello and Google Drive so skills can work with external data using each user’s own access.
+This project is a Skill Vault for creating, organizing, versioning and managing access to shared and personal AI skills through a web UI. Users can choose which skills or domain groups are exposed to Claude through MCP, either directly or through a lightweight router, and optionally connect services such as Trello and Google Drive so skills can work with external data using each user’s own access.
 
 ## Internal docs
 
@@ -25,7 +25,7 @@ with its own persistence concerns. They only share the same Postgres database (s
   Skill Vault stores its data.
 - `db/` - shared Postgres schema and tooling (`schema.sql`, `init-db.sh`, `run-migrations.sh`, `generate-migration-file.sh`, `psql`) used by both services'
   php-fpm containers via the common `skill-vault-mcp-db` database — even though today only `skill-vault-ui`'s
-  php-fpm actually persists application data (`users`, `skill_groups`) there. The schema is hand-written, not
+  php-fpm actually persists application data (`users`, `domain_groups`) there. The schema is hand-written, not
   managed by Doctrine migrations; `init-db.sh` drops and recreates the whole database, so only run it
   deliberately. Schema changes for existing databases go in `db/migrations/<unix timestamp>.sql`; create a new
   file with `db/generate-migration-file.sh`. After writing a migration, tell the user to review it and run
@@ -33,7 +33,7 @@ with its own persistence concerns. They only share the same Postgres database (s
 - `skill-vault-mcp-server/` - the MCP server: serves and handles MCP requests, lists tools and skills, manages
   user auth, executes skills and tools. Has no UI of its own.
 - `skill-vault-ui/` - the web UI application (Symfony, server-rendered Twig templates, no separate JS
-  frontend) for managing skills, skill groups, and user access. See `skill-vault-ui/CLAUDE.md` for details on
+  frontend) for managing skills, domain groups, and user access. See `skill-vault-ui/CLAUDE.md` for details on
   this service specifically.
 - `docs/` - user-facing documentation (setup, usage). `docs/internal/` holds topic-specific guidance for Claude
   (not user documentation); see "Internal docs" above.

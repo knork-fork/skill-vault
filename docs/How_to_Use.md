@@ -12,7 +12,7 @@ Your Skill Vault MCP server URL is:
 
 ## Enable some skills first
 
-Before connecting, go to the **Skill Groups** tabs in Skill Vault and enable at least one skill or group. Nothing is exposed to Claude until you do — connecting with nothing enabled just gets you an empty toolset.
+Before connecting, go to the **Domain Groups** tab in Skill Vault and enable at least one skill or group. Nothing is exposed to Claude until you do — connecting with nothing enabled just gets you an empty toolset.
 
 ## Registering the MCP server in Claude Code
 
@@ -63,4 +63,4 @@ This is a two-step process: your organization owner adds the connector once, the
 
 - Skill Vault always enforces access on the server side: what you see and can run through Claude reflects only the skills, tools, and groups you currently have enabled and permission for — never more.
 - Changes you make to which skills or groups are enabled apply the next time you start a conversation; they won't change tools already listed in a conversation that's already open.
-- If a skill or tool call fails with a permission error, check the **Skills** and **Skill Groups** tabs to confirm it's still enabled and shared with you.
+- If a skill or tool call fails with a permission error, check the **Skills** and **Domain Groups** tabs to confirm it's still enabled and shared with you.

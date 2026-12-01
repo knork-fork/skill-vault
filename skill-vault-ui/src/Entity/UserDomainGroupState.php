@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Repository\UserSkillGroupStateRepository;
+use App\Repository\UserDomainGroupStateRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: UserSkillGroupStateRepository::class)]
-#[ORM\Table(name: 'user_skill_group_states')]
-#[ORM\UniqueConstraint(name: 'user_skill_group_states_user_id_skill_group_id_key', columns: ['user_id', 'skill_group_id'])]
-final class UserSkillGroupState
+#[ORM\Entity(repositoryClass: UserDomainGroupStateRepository::class)]
+#[ORM\Table(name: 'user_domain_group_states')]
+#[ORM\UniqueConstraint(name: 'user_domain_group_states_user_id_domain_group_id_key', columns: ['user_id', 'domain_group_id'])]
+final class UserDomainGroupState
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -22,17 +22,17 @@ final class UserSkillGroupState
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private User $user;
 
-    #[ORM\ManyToOne(targetEntity: SkillGroup::class)]
-    #[ORM\JoinColumn(name: 'skill_group_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-    private SkillGroup $skillGroup;
+    #[ORM\ManyToOne(targetEntity: DomainGroup::class)]
+    #[ORM\JoinColumn(name: 'domain_group_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private DomainGroup $domainGroup;
 
     #[ORM\Column]
     private bool $enabled;
 
-    public function __construct(User $user, SkillGroup $skillGroup, bool $enabled)
+    public function __construct(User $user, DomainGroup $domainGroup, bool $enabled)
     {
         $this->user = $user;
-        $this->skillGroup = $skillGroup;
+        $this->domainGroup = $domainGroup;
         $this->enabled = $enabled;
     }
 
@@ -46,9 +46,9 @@ final class UserSkillGroupState
         return $this->user;
     }
 
-    public function getSkillGroup(): SkillGroup
+    public function getDomainGroup(): DomainGroup
     {
-        return $this->skillGroup;
+        return $this->domainGroup;
     }
 
     public function isEnabled(): bool

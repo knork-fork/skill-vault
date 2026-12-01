@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Skill;
 
-use App\Entity\SkillGroup;
+use App\Entity\DomainGroup;
 use App\Entity\User;
-use App\Entity\UserSkillGroupState;
+use App\Entity\UserDomainGroupState;
 use App\Entity\UserSkillState;
-use App\Repository\SkillGroupRepository;
-use App\Repository\UserSkillGroupStateRepository;
+use App\Repository\DomainGroupRepository;
+use App\Repository\UserDomainGroupStateRepository;
 use App\Repository\UserSkillStateRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -17,8 +17,8 @@ final class SkillAccessService
 {
     public function __construct(
         private readonly UserSkillStateRepository $skillStates,
-        private readonly UserSkillGroupStateRepository $groupStates,
-        private readonly SkillGroupRepository $skillGroups,
+        private readonly UserDomainGroupStateRepository $groupStates,
+        private readonly DomainGroupRepository $domainGroups,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -32,14 +32,14 @@ final class SkillAccessService
 
         $groupStateMap = [];
         foreach ($this->groupStates->findAllByUser($user) as $state) {
-            $groupId = $state->getSkillGroup()->getId();
+            $groupId = $state->getDomainGroup()->getId();
             if ($groupId !== null) {
                 $groupStateMap[$groupId] = $state->isEnabled();
             }
         }
 
         $groupsByName = [];
-        foreach ($this->skillGroups->findAll() as $group) {
+        foreach ($this->domainGroups->findAll() as $group) {
             $groupsByName[$group->getName()] = $group;
         }
 
@@ -49,11 +49,11 @@ final class SkillAccessService
     /**
      * @param list<string> $skillSlugsInGroup
      */
-    public function setSkillGroupEnabled(User $user, SkillGroup $group, bool $enabled, array $skillSlugsInGroup): void
+    public function setDomainGroupEnabled(User $user, DomainGroup $group, bool $enabled, array $skillSlugsInGroup): void
     {
         $state = $this->groupStates->findOneByUserAndGroup($user, $group);
         if ($state === null) {
-            $this->entityManager->persist(new UserSkillGroupState($user, $group, $enabled));
+            $this->entityManager->persist(new UserDomainGroupState($user, $group, $enabled));
         } else {
             $state->setEnabled($enabled);
         }
@@ -71,7 +71,7 @@ final class SkillAccessService
     /**
      * @param list<string> $siblingSkillSlugsInGroup every other skill slug in $group (excluding $skillSlug itself)
      */
-    public function setSkillEnabled(User $user, string $skillSlug, bool $enabled, ?SkillGroup $group, array $siblingSkillSlugsInGroup = []): void
+    public function setSkillEnabled(User $user, string $skillSlug, bool $enabled, ?DomainGroup $group, array $siblingSkillSlugsInGroup = []): void
     {
         $state = $this->skillStates->findOneByUserAndSlug($user, $skillSlug);
         if ($state === null) {

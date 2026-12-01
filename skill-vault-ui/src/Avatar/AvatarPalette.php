@@ -6,7 +6,7 @@ namespace App\Avatar;
 
 /**
  * Canonical set of icon/color choices for the avatar picker used when creating
- * skill groups and skills. Kept in sync with the icon branches in
+ * domain groups and skills. Kept in sync with the icon branches in
  * templates/components/_avatar.html.twig.
  */
 final class AvatarPalette

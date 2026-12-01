@@ -9,5 +9,11 @@
             "title": "Change your password",
             "description": "You can now update your password directly under Settings."
         }
+    ],
+    "2026-12-02": [
+        {
+            "title": "Domain Groups",
+            "description": "Skill Groups were renamed to Domain Groups in preparation for the upcoming Workflows feature, since groups will now hold workflows as well as skills. Domain groups are now used to manage access to skills, workflows and tools."
+        }
     ]
 }

@@ -489,7 +489,7 @@
         margin-top: 3px;
     }
 
-    /* only skill groups present their rows as individually selectable cards */
+    /* only domain groups present their rows as individually selectable cards */
     .panel-groups .panel-header {
         margin-bottom: 14px;
     }
@@ -648,11 +648,22 @@
                 </div>
 
                 <div class="stat-card">
+                    <span class="stat-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                    </span>
+                    <div class="stat-body">
+                        <span class="stat-title">Enabled Workflows</span>
+                        <span class="stat-value">{{ workflows.enabled }}</span>
+                        <span class="stat-sub">out of {{ workflows.total }} total</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
                     <span class="stat-icon purple">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </span>
                     <div class="stat-body">
-                        <span class="stat-title">Skill Groups</span>
+                        <span class="stat-title">Domain Groups</span>
                         <span class="stat-value">{{ totalGroups }}</span>
                         <span class="stat-sub">Keep organizing</span>
                     </div>
@@ -666,17 +677,6 @@
                         <span class="stat-title">Pending Approvals</span>
                         <span class="stat-value">0</span>
                         <span class="stat-sub">No approval workflow yet</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <span class="stat-icon blue">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
-                    </span>
-                    <div class="stat-body">
-                        <span class="stat-title">Enabled Workflows</span>
-                        <span class="stat-value">{{ workflows.enabled }}</span>
-                        <span class="stat-sub">out of {{ workflows.total }} total</span>
                     </div>
                 </div>
             </section>
@@ -730,8 +730,8 @@
             <section class="panel-grid">
                 <div class="panel panel-list panel-groups">
                     <div class="panel-header">
-                        <h2>My Skill Groups</h2>
-                        <a href="{{ path('app_skill_groups') }}">View all
+                        <h2>My Domain Groups</h2>
+                        <a href="{{ path('app_domain_groups') }}">View all
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
                     </div>
@@ -749,7 +749,7 @@
                         </div>
                     {% else %}
                         <div class="panel-empty">
-                            <p class="panel-empty-text">No skill groups available, please add new ones.</p>
+                            <p class="panel-empty-text">No domain groups available, please add new ones.</p>
                         </div>
                     {% endfor %}
                 </div>
