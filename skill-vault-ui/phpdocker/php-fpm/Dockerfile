@@ -1,7 +1,7 @@
 FROM phpdockerio/php:8.5-fpm
 WORKDIR "/application"
 
-RUN grep -rl 'ppa.launchpad.net/ondrej' /etc/apt/sources.list /etc/apt/sources.list.d | xargs -r rm -f \
+RUN grep -rlE 'ppa.launchpad.net/ondrej|packages.sury.org' /etc/apt/sources.list /etc/apt/sources.list.d | xargs -r rm -f \
     && apt-get update \
     && apt-get -y --no-install-recommends install ca-certificates curl \
     && curl -fsSL https://packages.sury.org/php/apt.gpg -o /etc/apt/keyrings/sury-php.gpg \
