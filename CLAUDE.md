@@ -19,6 +19,8 @@ with its own persistence concerns. They only share the same Postgres database (s
 - `skill-vault-ui/` - the web UI application (Symfony, server-rendered Twig templates, no separate JS
   frontend) for managing skills, skill groups, and user access. See `skill-vault-ui/CLAUDE.md` for details on
   this service specifically.
+- `docs/` - user-facing documentation (setup, usage). `docs/internal/` holds topic-specific guidance for Claude
+  (not user documentation); see "Internal docs" below.
 
 Critical: never explore unrelated directories/services when prompted to specifically work with a target
 directory. In particular, do not assume `skill-vault-ui` is "the frontend" and `skill-vault-mcp-server` is
@@ -73,3 +75,15 @@ This list is provided as context on what the project is intended to accomplish. 
 * Permissions are revalidated when a tool/skill is executed.
 * Changes to enabled skills/groups only need to take effect in new Claude conversations.
 * Users can invoke enabled functionality from normal Claude prompts without manually naming MCP tools.
+
+## Internal docs
+
+Topic-specific guidance lives in `docs/internal/` so unrelated sessions aren't cluttered.
+
+**Always applies:** `docs/internal/new-internal-doc.md` covers creating or restructuring internal docs. If the user wants to split a topic/feature into its own sub-doc or subproject CLAUDE.md (or move/rename/merge one), read and follow it first. It also governs how the index below is maintained.
+
+### Topic index
+
+When the conversation is about one of these topics, read that file first and follow its instructions. Don't read them otherwise.
+
+- `docs/internal/workflows.md`: workflows, i.e. phase-based processes that chain reusable skills with programmatic branching, exposed through MCP
