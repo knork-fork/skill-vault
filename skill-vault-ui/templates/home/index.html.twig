@@ -671,12 +671,12 @@
 
                 <div class="stat-card">
                     <span class="stat-icon blue">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v5"/><path d="M15 2v5"/><path d="M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
                     </span>
                     <div class="stat-body">
-                        <span class="stat-title">Connected Integrations</span>
-                        <span class="stat-value">0</span>
-                        <span class="stat-sub">out of 2 total</span>
+                        <span class="stat-title">Enabled Workflows</span>
+                        <span class="stat-value">{{ workflows.enabled }}</span>
+                        <span class="stat-sub">out of {{ workflows.total }} total</span>
                     </div>
                 </div>
             </section>

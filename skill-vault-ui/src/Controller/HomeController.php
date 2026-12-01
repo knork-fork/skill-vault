@@ -10,6 +10,7 @@ use App\Repository\SkillGroupRepository;
 use App\Skill\SkillAccessService;
 use App\Skill\SkillFileRepository;
 use App\Support\QuoteRepository;
+use App\Workflow\WorkflowService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,6 +23,7 @@ final class HomeController extends AbstractController
         private readonly SkillGroupRepository $skillGroups,
         private readonly SkillAccessService $skillAccess,
         private readonly QuoteRepository $quotes,
+        private readonly WorkflowService $workflows,
     ) {
     }
 
@@ -68,6 +70,7 @@ final class HomeController extends AbstractController
             'enabledSkillsCount' => $enabledSkillsCount,
             'totalGroups' => \count($groups),
             'topGroups' => $topGroups,
+            'workflows' => $this->workflows->summary(),
             'quote' => $this->quotes->random(),
         ]);
     }
