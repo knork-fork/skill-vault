@@ -23,11 +23,13 @@ with its own persistence concerns. They only share the same Postgres database (s
 
 - `resources/` - gitignored files for storing user data, skills, tools and other resources. This is where the
   Skill Vault stores its data.
-- `db/` - shared Postgres schema and tooling (`schema.sql`, `init-db.sh`, `psql`) used by both services'
+- `db/` - shared Postgres schema and tooling (`schema.sql`, `init-db.sh`, `run-migrations.sh`, `generate-migration-file.sh`, `psql`) used by both services'
   php-fpm containers via the common `skill-vault-mcp-db` database — even though today only `skill-vault-ui`'s
   php-fpm actually persists application data (`users`, `skill_groups`) there. The schema is hand-written, not
   managed by Doctrine migrations; `init-db.sh` drops and recreates the whole database, so only run it
-  deliberately.
+  deliberately. Schema changes for existing databases go in `db/migrations/<unix timestamp>.sql`; create a new
+  file with `db/generate-migration-file.sh`. After writing a migration, tell the user to review it and run
+  `db/run-migrations.sh` themselves — never run `run-migrations.sh` (or `init-db.sh`) yourself.
 - `skill-vault-mcp-server/` - the MCP server: serves and handles MCP requests, lists tools and skills, manages
   user auth, executes skills and tools. Has no UI of its own.
 - `skill-vault-ui/` - the web UI application (Symfony, server-rendered Twig templates, no separate JS
