@@ -1,5 +1,19 @@
 This project is a Skill Vault for creating, organizing, versioning and managing access to shared and personal AI skills through a web UI. Users can choose which skills or skill groups are exposed to Claude through MCP, either directly or through a lightweight router, and optionally connect services such as Trello and Google Drive so skills can work with external data using each user’s own access.
 
+## Internal docs
+
+Topic-specific guidance lives in `docs/internal/` so unrelated sessions aren't cluttered.
+
+**Before any planning, code reading or editing on a topic in the index below, read its doc first and follow it.** This applies to implementation tasks (UI, endpoints, templates, services), not only to discussion. Don't read docs for other topics.
+
+### Topic index
+
+- `docs/internal/workflows.md`: workflows, i.e. phase-based processes that chain reusable skills with programmatic branching, exposed through MCP
+
+### Maintaining internal docs
+
+`docs/internal/new-internal-doc.md` covers creating or restructuring internal docs and maintaining the index above. If the user wants to split a topic/feature into its own sub-doc or subproject CLAUDE.md (or move/rename/merge one), read and follow it first.
+
 ## Repository structure
 
 This repo holds two **separate, independently deployed services** — not a frontend/backend split of one
@@ -20,7 +34,7 @@ with its own persistence concerns. They only share the same Postgres database (s
   frontend) for managing skills, skill groups, and user access. See `skill-vault-ui/CLAUDE.md` for details on
   this service specifically.
 - `docs/` - user-facing documentation (setup, usage). `docs/internal/` holds topic-specific guidance for Claude
-  (not user documentation); see "Internal docs" below.
+  (not user documentation); see "Internal docs" above.
 
 Critical: never explore unrelated directories/services when prompted to specifically work with a target
 directory. In particular, do not assume `skill-vault-ui` is "the frontend" and `skill-vault-mcp-server` is
@@ -30,15 +44,3 @@ concerns.
 ## Cross-service flows
 
 - Skill placeholders (`{{NAME}}`): users store values in `skill-vault-ui` (`user_env_vars`); `skill-vault-mcp-server` fetches them from the UI's `/internal/env-vars` and substitutes them when serving a skill. Details in `skill-vault-ui/CLAUDE.md`.
-
-## Internal docs
-
-Topic-specific guidance lives in `docs/internal/` so unrelated sessions aren't cluttered.
-
-**Always applies:** `docs/internal/new-internal-doc.md` covers creating or restructuring internal docs. If the user wants to split a topic/feature into its own sub-doc or subproject CLAUDE.md (or move/rename/merge one), read and follow it first. It also governs how the index below is maintained.
-
-### Topic index
-
-When the conversation is about one of these topics, read that file first and follow its instructions. Don't read them otherwise.
-
-- `docs/internal/workflows.md`: workflows, i.e. phase-based processes that chain reusable skills with programmatic branching, exposed through MCP
