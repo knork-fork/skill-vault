@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Internal docs:** before working on any topic in the "Internal docs" index in the project-root `CLAUDE.md` (e.g. workflows), read that topic's doc in `docs/internal/` first, even for UI-only changes. Not needed for other work.
+**Internal docs:** before working on any topic in the "Internal docs" index in the project-root `CLAUDE.md` (e.g. workflows, domain groups), read that topic's doc in `docs/internal/` first, even for UI-only changes. Not needed for other work.
 
 ## What this is
 

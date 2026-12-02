@@ -9,6 +9,7 @@ Topic-specific guidance lives in `docs/internal/` so unrelated sessions aren't c
 ### Topic index
 
 - `docs/internal/workflows.md`: workflows, i.e. phase-based processes that chain reusable skills with programmatic branching, exposed through MCP
+- `docs/internal/domain-groups.md`: domain groups, i.e. containers of skills and workflows with per-user enablement and (planned) access control; the `/domain-groups` page and the "My Domain Groups" dashboard card.
 
 ### Maintaining internal docs
 
