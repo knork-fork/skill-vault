@@ -101,6 +101,125 @@ final class DomainGroupController extends AbstractController
         ]);
     }
 
+    #[Route(path: '/domain-groups/{name}', name: 'app_domain_group', methods: ['GET'], priority: -1)]
+    public function show(#[CurrentUser] User $user, string $name): Response
+    {
+        $group = $this->domainGroups->findOneByName($name);
+        if ($group === null) {
+            throw $this->createNotFoundException('Domain group not found.');
+        }
+
+        $context = $this->skillAccess->contextForUser($user);
+        $skills = array_map(
+            static function (array $skill) use ($context, $name): array {
+                $skill['enabled'] = $context->isSkillEnabled(\is_string($skill['slug']) ? $skill['slug'] : '', $name);
+
+                return $skill;
+            },
+            array_values(array_filter(
+                $this->skills->findAll(),
+                static fn (array $skill): bool => $skill['group'] === $name,
+            )),
+        );
+
+        return $this->render('domain_groups/show.html.twig', [
+            'user' => $user,
+            'group' => $group,
+            'skills' => $skills,
+            'workflows' => $this->workflows->inGroup($name),
+            'state' => $context->groupState($group, array_map(
+                static fn (array $skill): string => \is_string($skill['slug']) ? $skill['slug'] : '',
+                $skills,
+            )),
+            // Access control isn't implemented yet; see docs/internal/domain-groups.md.
+            'access' => ['type' => 'public', 'label' => 'Public', 'scope' => 'All users (Writable)'],
+            'iconOptions' => AvatarPalette::ICONS,
+            'colorOptions' => AvatarPalette::COLORS,
+        ]);
+    }
+
+    #[Route(path: '/domain-groups/{name}/edit', name: 'app_domain_group_update', methods: ['POST'])]
+    public function update(#[CurrentUser] User $user, Request $request, string $name): RedirectResponse
+    {
+        if (!$this->isCsrfTokenValid('edit_group', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $group = $this->domainGroups->findOneByName($name);
+        if ($group === null) {
+            throw $this->createNotFoundException('Domain group not found.');
+        }
+
+        $group->setDescription(trim($request->request->getString('description')) ?: null);
+        $group->setIcon($request->request->getString('icon', $group->getIcon()));
+        $group->setColor($request->request->getString('color', $group->getColor()));
+
+        $newName = trim($request->request->getString('name'));
+        if ($newName !== '' && $newName !== $name) {
+            $this->renameGroup($user, $group, $newName);
+        }
+
+        $this->entityManager->flush();
+
+        return $this->redirectToRoute('app_domain_group', ['name' => $group->getName()]);
+    }
+
+    #[Route(path: '/domain-groups/{name}/rename', name: 'app_domain_group_rename', methods: ['POST'])]
+    public function rename(#[CurrentUser] User $user, Request $request, string $name): RedirectResponse
+    {
+        if (!$this->isCsrfTokenValid('rename_group', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $group = $this->domainGroups->findOneByName($name);
+        if ($group === null) {
+            throw $this->createNotFoundException('Domain group not found.');
+        }
+
+        $newName = trim($request->request->getString('name'));
+        if ($newName !== '' && $newName !== $name) {
+            $this->renameGroup($user, $group, $newName);
+            $this->entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_domain_groups');
+    }
+
+    /**
+     * Membership is by name (stored in each skill file), so renaming rewrites every member skill.
+     * A name already taken by another group is ignored, like on create.
+     */
+    private function renameGroup(User $user, DomainGroup $group, string $newName): void
+    {
+        if ($this->domainGroups->findOneByName($newName) !== null) {
+            return;
+        }
+
+        $oldName = $group->getName();
+        foreach ($this->skills->findAll() as $skill) {
+            if ($skill['group'] !== $oldName) {
+                continue;
+            }
+
+            $slug = \is_string($skill['slug']) ? $skill['slug'] : '';
+            $this->skills->save(
+                $slug,
+                [
+                    'name' => \is_string($skill['name']) ? $skill['name'] : $slug,
+                    'description' => \is_string($skill['description']) ? $skill['description'] : '',
+                    'group' => $newName,
+                    'icon' => \is_string($skill['icon']) ? $skill['icon'] : 'folder',
+                    'color' => \is_string($skill['color']) ? $skill['color'] : 'blue',
+                    'content' => \is_string($skill['content']) ? $skill['content'] : '',
+                ],
+                trim($user->getFirstName() . ' ' . $user->getLastName()),
+                $user->getEmail(),
+            );
+        }
+
+        $group->setName($newName);
+    }
+
     #[Route(path: '/domain-groups/{name}/state', name: 'app_domain_group_set_state', methods: ['POST'])]
     public function setState(#[CurrentUser] User $user, Request $request, string $name): JsonResponse
     {

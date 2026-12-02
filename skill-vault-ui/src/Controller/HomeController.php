@@ -45,13 +45,21 @@ final class HomeController extends AbstractController
             }
         }
 
-        $topGroups = array_map(
-            static function (DomainGroup $group) use ($skills): array {
+        // Groups that are enabled, or contain an enabled skill, come first (name order within each tier).
+        $groupCards = array_map(
+            static function (DomainGroup $group) use ($skills, $context): array {
                 $skillCount = 0;
+                $slugs = [];
+                $hasEnabledSkill = false;
                 foreach ($skills as $skill) {
-                    if ($skill['group'] === $group->getName()) {
-                        ++$skillCount;
+                    if ($skill['group'] !== $group->getName()) {
+                        continue;
                     }
+
+                    ++$skillCount;
+                    $slug = \is_string($skill['slug']) ? $skill['slug'] : '';
+                    $slugs[] = $slug;
+                    $hasEnabledSkill = $hasEnabledSkill || $context->isSkillEnabled($slug, $group->getName());
                 }
 
                 return [
@@ -59,10 +67,13 @@ final class HomeController extends AbstractController
                     'icon' => $group->getIcon(),
                     'color' => $group->getColor(),
                     'skillCount' => $skillCount,
+                    'active' => $hasEnabledSkill || $context->groupState($group, $slugs) === 'enabled',
                 ];
             },
-            \array_slice($groups, 0, 4),
+            $groups,
         );
+        usort($groupCards, static fn (array $a, array $b): int => (int) $b['active'] <=> (int) $a['active']);
+        $topGroups = \array_slice($groupCards, 0, 4);
 
         return $this->render('home/index.html.twig', [
             'user' => $user,

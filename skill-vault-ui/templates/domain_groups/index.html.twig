@@ -186,6 +186,15 @@
         color: var(--text);
     }
 
+    .group-name a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .group-name a:hover {
+        color: var(--accent);
+    }
+
     .group-desc {
         margin-top: 2px;
         font-size: 0.86rem;
@@ -728,7 +737,7 @@
                                     {{ avatar.render(group.icon, group.color, 'md') }}
 
                                     <div class="group-info">
-                                        <div class="group-name">{{ group.name }}</div>
+                                        <div class="group-name"><a href="{{ path('app_domain_group', {name: group.name}) }}">{{ group.name }}</a></div>
                                         <div class="group-desc">{{ group.description }}</div>
                                         <div class="group-skill-count">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -772,7 +781,11 @@
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                                         </button>
                                         <div class="row-menu-panel">
-                                            <button type="button" data-action="rename">Rename</button>
+                                            <form method="post" action="{{ path('app_domain_group_rename', {name: group.name}) }}" class="rename-form" data-current="{{ group.name }}" style="display:contents;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('rename_group') }}">
+                                                <input type="hidden" name="name" value="{{ group.name }}">
+                                                <button type="button" data-action="rename">Rename</button>
+                                            </form>
                                             <button type="button" data-action="move">Manage skills</button>
                                             <form method="post" action="{{ path('app_domain_groups_delete', {name: group.name}) }}" onsubmit="return confirm('Delete this group? Skills in it will become ungrouped. This cannot be undone.');" style="display:contents;">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_group') }}">
@@ -1039,6 +1052,21 @@
             menuBtn.closest('.row-menu').classList.toggle('open');
             return;
         }
+    });
+
+    // Rename (group name is its identity, so the server rewrites member skills too)
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-action="rename"]');
+        if (!btn) {
+            return;
+        }
+        var form = btn.closest('.rename-form');
+        var next = window.prompt('Rename group', form.dataset.current);
+        if (next === null || next.trim() === '' || next.trim() === form.dataset.current) {
+            return;
+        }
+        form.querySelector('input[name="name"]').value = next.trim();
+        form.submit();
     });
 
     // Enabled/disabled toggle labels (group rows and ungrouped skill rows)

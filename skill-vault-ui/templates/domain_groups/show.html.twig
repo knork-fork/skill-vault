@@ -1,0 +1,730 @@
+{% extends 'base.html.twig' %}
+{% import 'components/_avatar.html.twig' as avatar %}
+{% import 'components/_shell.html.twig' as shell %}
+{% import 'components/_topbar.html.twig' as topbar %}
+
+{% block title %}{{ group.name }} · Skill Vault{% endblock %}
+
+{% block stylesheets %}
+{% include 'components/_avatar_styles.html.twig' %}
+{% include 'components/_shell_styles.html.twig' %}
+{% include 'components/_topbar_styles.html.twig' %}
+{% include 'components/_page_header_styles.html.twig' %}
+<style>
+    .content {
+        padding: 0 40px 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .page-hero {
+        gap: 12px;
+    }
+
+    .page-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: var(--text);
+    }
+
+    .back-link svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-outline:hover {
+        border-color: var(--border-strong);
+    }
+
+    .btn-outline svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .group-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .group-header h1 {
+        margin: 0 0 4px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        text-align: left;
+    }
+
+    .group-header p {
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.5;
+        max-width: 560px;
+    }
+
+    .group-header .no-desc {
+        color: var(--text-faint);
+        font-style: italic;
+    }
+
+    .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--card-shadow);
+        padding: 20px 22px;
+    }
+
+    .panel h2 {
+        margin: 0 0 12px;
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    .panel-note {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .details-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 8px;
+    }
+
+    .details-row .label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .details-row .value {
+        font-size: 0.9rem;
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    .item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 4px;
+        border-top: 1px solid var(--border);
+    }
+
+    .item-row:first-of-type {
+        border-top: none;
+    }
+
+    .item-row a {
+        color: var(--text);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .item-row a:hover {
+        color: var(--accent);
+    }
+
+    .item-desc {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 3px 10px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    .badge.on {
+        color: var(--accent-deep);
+        background: #e7ecfe;
+        border-color: transparent;
+    }
+
+    .toggle-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 700;
+    }
+
+    .toggle {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+
+    .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: #d4dbe7;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+
+    .toggle-track::before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        top: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.15s ease;
+        box-shadow: 0 1px 2px rgba(15, 27, 51, 0.3);
+    }
+
+    .toggle input:checked + .toggle-track {
+        background: #16a34a;
+    }
+
+    .toggle input:checked + .toggle-track::before {
+        transform: translateX(18px);
+    }
+
+
+
+    .header-card {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 26px;
+    }
+
+    .header-card .group-header {
+        flex: 1;
+        min-width: 0;
+        align-items: center;
+    }
+
+    .header-status {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .header-status .state-caption {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+        margin: 0;
+    }
+
+    .count-pill {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+    }
+
+    .section + .section {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .item-row {
+        gap: 14px;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+    }
+
+    .item-row:hover {
+        border-color: var(--border-strong);
+        background: #fbfcfe;
+    }
+
+    .item-row:first-of-type {
+        border-top: 1px solid var(--border);
+    }
+
+    .item-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .item-text {
+        min-width: 0;
+    }
+
+    .item-title {
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .item-main:hover .item-title {
+        color: var(--accent);
+    }
+
+    .item-desc {
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wip-tag {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .empty-box {
+        padding: 18px;
+        text-align: center;
+        border: 1px dashed var(--border-strong);
+        border-radius: 10px;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #editPanel {
+        display: none;
+        max-width: 560px;
+    }
+
+    #editPanel.open {
+        display: block;
+    }
+
+    .picker-label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+    }
+
+    .icon-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .icon-option {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        background: var(--surface-raised);
+        color: var(--text-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .icon-option svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .icon-option:hover {
+        border-color: var(--border-strong);
+    }
+
+    .icon-option.selected {
+        border-color: var(--accent);
+        background: #e7ecfe;
+        color: var(--accent-deep);
+    }
+
+    .color-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .color-option {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: inset 0 0 0 1px rgba(15, 27, 51, 0.08);
+    }
+
+    .color-option.selected {
+        border-color: var(--text);
+        box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
+    }
+
+    textarea {
+        width: 100%;
+        padding: 12px 14px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.92rem;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .form-actions .btn {
+        width: auto;
+        padding: 12px 22px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    {{ shell.sidebar('domain_groups') }}
+
+    <div class="main">
+        {{ topbar.render(user) }}
+
+        <main class="content">
+            <div class="page-hero">
+                <div class="breadcrumb">
+                    <a href="{{ path('app_home') }}">Home</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;color:var(--text-faint);"><polyline points="9 18 15 12 9 6"/></svg>
+                    <a href="{{ path('app_domain_groups') }}">Domain Groups</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;color:var(--text-faint);"><polyline points="9 18 15 12 9 6"/></svg>
+                    <span>{{ group.name }}</span>
+                </div>
+
+                <div class="page-toolbar">
+                    <a href="{{ path('app_domain_groups') }}" class="back-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        Back
+                    </a>
+                    <button type="button" class="btn-outline" id="editToggle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Edit
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel header-card">
+                <div class="group-header">
+                    {{ avatar.render(group.icon, group.color, 'lg') }}
+                    <div>
+                        <h1>{{ group.name }}</h1>
+                        {% if group.description %}
+                            <p>{{ group.description }}</p>
+                        {% else %}
+                            <p class="no-desc">No description yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="header-status">
+                    <label class="toggle-row">
+                        <span class="toggle">
+                            <input type="checkbox" id="groupToggle" {{ state == 'enabled' ? 'checked' : '' }} autocomplete="off">
+                            <span class="toggle-track"></span>
+                        </span>
+                        <span id="groupToggleLabel">{{ state == 'enabled' ? 'Enabled' : (state == 'mixed' ? 'Mixed' : 'Disabled') }}</span>
+                    </label>
+                    <span class="state-caption" id="groupToggleCaption">{{ state == 'enabled' ? 'Available to Claude' : (state == 'mixed' ? 'Some skills available to Claude' : 'Not available to Claude') }}</span>
+                </div>
+            </div>
+
+            <div class="panel" id="editPanel">
+                <h2>Edit group</h2>
+                <form method="post" action="{{ path('app_domain_group_update', {name: group.name}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('edit_group') }}">
+                    <input type="hidden" name="icon" id="selectedIconInput" value="{{ group.icon }}">
+                    <input type="hidden" name="color" id="selectedColorInput" value="{{ group.color }}">
+
+                    <div class="field">
+                        <span class="picker-label">Icon</span>
+                        <div class="icon-grid" id="iconGrid">
+                            {% for opt in iconOptions %}
+                                <button type="button" class="icon-option {{ opt.key == group.icon ? 'selected' : '' }}" data-icon="{{ opt.key }}" title="{{ opt.label }}" aria-label="{{ opt.label }}">
+                                    {{ avatar.icon(opt.key) }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <span class="picker-label">Color</span>
+                        <div class="color-grid" id="colorGrid">
+                            {% for opt in colorOptions %}
+                                <button type="button" class="color-option {{ opt.key == group.color ? 'selected' : '' }}" data-color="{{ opt.key }}" style="background:{{ opt.hex }};" title="{{ opt.key }}" aria-label="{{ opt.key }}"></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" value="{{ group.name }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" placeholder="What is this group for?">{{ group.description }}</textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" id="editCancel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="detail-grid">
+                <div class="panel">
+                    <div class="section">
+                        <div class="section-head">
+                            <h2>Skills</h2><span class="count-pill">{{ skills|length }}</span>
+                        </div>
+                        {% for skill in skills %}
+                            <div class="item-row">
+                                <a class="item-main" href="{{ path('app_skill', {slug: skill.slug}) }}">
+                                    {{ avatar.render(skill.icon, skill.color, 'md') }}
+                                    <span class="item-text">
+                                        <span class="item-title">{{ skill.name }}</span>
+                                        {% if skill.description %}<div class="item-desc">{{ skill.description }}</div>{% endif %}
+                                    </span>
+                                </a>
+                                <label class="toggle" title="Enable or disable this skill">
+                                    <input type="checkbox" class="skill-toggle" data-slug="{{ skill.slug }}" {{ skill.enabled ? 'checked' : '' }} autocomplete="off">
+                                    <span class="toggle-track"></span>
+                                </label>
+                            </div>
+                        {% else %}
+                            <div class="empty-box">No skills in this group yet. Move skills here from the Domain Groups page.</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="section">
+                        <div class="section-head">
+                            <h2>Workflows</h2><span class="count-pill">{{ workflows|length }}</span><span class="wip-tag">WIP</span>
+                        </div>
+                        {% for workflow in workflows %}
+                            <div class="item-row">
+                                <span class="item-main"><span class="item-title">{{ workflow.name }}</span></span>
+                            </div>
+                        {% else %}
+                            <div class="empty-box">No workflows in this group yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="section-head">
+                        <h2>Permissions (WIP)</h2>
+                    </div>
+                    <div class="details-row">
+                        <span class="label">Access</span>
+                        <span class="value">{{ access.label }}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="label">Who can edit</span>
+                        <span class="value">{{ access.scope }}</span>
+                    </div>
+                    <p class="panel-note">Choosing who can view and edit this group is coming soon.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function () {
+    var editPanel = document.getElementById('editPanel');
+    document.getElementById('editToggle').addEventListener('click', function () {
+        editPanel.classList.toggle('open');
+    });
+    document.getElementById('editCancel').addEventListener('click', function () {
+        editPanel.classList.remove('open');
+    });
+
+    function bindPicker(gridId, optionClass, inputId, dataKey) {
+        var grid = document.getElementById(gridId);
+        var input = document.getElementById(inputId);
+        grid.addEventListener('click', function (event) {
+            var btn = event.target.closest('.' + optionClass);
+            if (!btn) {
+                return;
+            }
+            grid.querySelectorAll('.' + optionClass).forEach(function (el) {
+                el.classList.remove('selected');
+            });
+            btn.classList.add('selected');
+            input.value = btn.dataset[dataKey];
+        });
+    }
+    bindPicker('iconGrid', 'icon-option', 'selectedIconInput', 'icon');
+    bindPicker('colorGrid', 'color-option', 'selectedColorInput', 'color');
+
+    var groupToggle = document.getElementById('groupToggle');
+    var skillToggles = Array.prototype.slice.call(document.querySelectorAll('.skill-toggle'));
+    var groupToken = {{ csrf_token('set_domain_group_state')|json_encode|raw }};
+    var skillToken = {{ csrf_token('set_skill_state')|json_encode|raw }};
+
+    function post(url, token, enabled) {
+        var body = new URLSearchParams();
+        body.set('_token', token);
+        body.set('enabled', enabled ? '1' : '0');
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('Failed to save');
+            }
+        });
+    }
+
+    function renderState(state) {
+        var labels = { enabled: 'Enabled', mixed: 'Mixed', disabled: 'Disabled' };
+        var captions = {
+            enabled: 'Available to Claude',
+            mixed: 'Some skills available to Claude',
+            disabled: 'Not available to Claude',
+        };
+        groupToggle.checked = state === 'enabled';
+        document.getElementById('groupToggleLabel').textContent = labels[state];
+        document.getElementById('groupToggleCaption').textContent = captions[state];
+    }
+
+    function syncFromSkills() {
+        if (!skillToggles.length) {
+            return;
+        }
+        var on = skillToggles.filter(function (t) { return t.checked; }).length;
+        renderState(on === skillToggles.length ? 'enabled' : (on === 0 ? 'disabled' : 'mixed'));
+    }
+
+    groupToggle.addEventListener('change', function () {
+        var on = groupToggle.checked;
+        post('/domain-groups/' + encodeURIComponent({{ group.name|json_encode|raw }}) + '/state', groupToken, on)
+            .then(function () {
+                skillToggles.forEach(function (t) { t.checked = on; });
+                renderState(on ? 'enabled' : 'disabled');
+            })
+            .catch(function () {
+                groupToggle.checked = !on;
+            });
+    });
+
+    skillToggles.forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            var on = toggle.checked;
+            post('/skills/' + encodeURIComponent(toggle.dataset.slug) + '/state', skillToken, on)
+                .then(syncFromSkills)
+                .catch(function () {
+                    toggle.checked = !on;
+                });
+        });
+    });
+})();
+</script>
+{% endblock %}
